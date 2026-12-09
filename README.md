@@ -12,13 +12,13 @@ on the style of a store-bought "Fantasy League Champion" ring (football-shaped t
 
 | Part | Content |
 | --- | --- |
-| Top | Football-shaped face with a stone border, blue inset, trophy (marquise stone + base), raised gold pavé **2026** |
+| Top | Raised football face ringed by large stones, polished inner rim, blue inset, trophy (marquise stone + base), gold pavé **2026** |
 | Edge strips | Curved dark strips along the football's long sides: FANTASY and CHAMPION |
 | Side A (CHAMPION side) | CHUBA / HUBBARD, tapered dark side panel, sunburst ridges, helmet |
 | Side B (FANTASY side) | CHRISTIAN / WATSON, tapered dark side panel, sunburst ridges, helmet |
 | Size | US 8.5: 18.5 mm inside diameter plus 0.4 mm print clearance (18.9 mm in the model) |
 
-Overall about 25.8 × 23.0 × 29.4 mm. Text, size and clearance are parameters at the top of the `.scad` file.
+Overall about 24.4 × 25.2 × 29.2 mm. Text, size and clearance are parameters at the top of the `.scad` file.
 The blue, gold and dark colors are preview colors only. The STL is one solid piece, so paint it or print it in several colors.
 
 ## Status
