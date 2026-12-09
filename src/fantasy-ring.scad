@@ -1,41 +1,42 @@
-// Fantasy Football Championship Ring, v2
-// Modeled after the reference ring photos (football top with a pavé border,
-// blue inset, marquise "trophy" stone, gold pavé year, FANTASY / CHAMPION
-// edge strips, and engraved side panels).
+// Fantasy Football Championship Ring, v3
+// Modeled on the reference "Fantasy League Champion" ring photos:
+//   - raised football-shaped top, ringed by large round stones, with a polished
+//     inner rim, blue inset, big marquise "trophy" stone + silver base, and a
+//     large gold year paved with stones
+//   - curved FANTASY / CHAMPION strips running along the long sides of the football
+//   - tapered side panels on the shank with sunburst ridges, two lines of text
+//     and a helmet emblem
 //
 // Datums (mm): origin = center of the finger hole.
-//   Y = finger axis (the ring is worn along Y)
-//   Z = up through the top face
-//   +X side = CHAMPION strip + Side A names, -X side = FANTASY strip + Side B names
-// The football top's long axis runs along Y, like the reference ring.
+//   Y = finger axis, Z = up through the top face.
+//   +X = CHAMPION strip + Side A names, -X = FANTASY strip + Side B names.
+//
+// Recessed details are cut with a thin "skin" of the body (body minus a slightly
+// shrunken copy) intersected with prisms projected sideways, so the dark channels
+// and raised letters follow the curved and sloped surfaces like the cast ring.
 
 /* [Personalization] */
 year       = "2026";
-// Side A (+X, under the CHAMPION strip)
-side_a_1   = "CHUBA";
-side_a_2   = "HUBBARD";
-// Side B (-X, under the FANTASY strip)
-side_b_1   = "CHRISTIAN";
-side_b_2   = "WATSON";
+side_a_1   = "CHUBA";       // Side A (+X), upper line
+side_a_2   = "HUBBARD";     // Side A (+X), lower line
+side_b_1   = "CHRISTIAN";   // Side B (-X), upper line
+side_b_2   = "WATSON";      // Side B (-X), lower line
 strip_a    = "CHAMPION";
 strip_b    = "FANTASY";
 
 /* [Fit] */
-// US 8.5 = 18.5 mm inside diameter
-ring_size_id   = 18.5;
-// Extra opening for printing shrink. Wide rings fit snug, so this errs loose.
-fit_clearance  = 0.4;
+ring_size_id   = 18.5;   // US 8.5
+fit_clearance  = 0.4;    // print allowance; wide rings fit snug
 
 /* [Shape] */
-// Band thickness at the bottom of the ring
-shank_thick  = 2.3;
-// Band width (along the finger) at the bottom of the ring
-shank_width  = 7;
-// Height of the top face above the finger hole
-top_height   = 7.0;
-// Football top: half-length along the finger, half-width across
-football_a   = 11;
-football_b   = 8.5;
+shank_thick  = 2.2;      // band thickness at the bottom
+shank_width  = 8;        // band width (along the finger) at the bottom
+top_height   = 7.0;      // top face height above the finger hole
+football_a   = 11;       // football half-length (along the finger)
+football_b   = 8.4;      // football half-width (across)
+head_hx      = 12.2;     // side panel plane (X) where the strips end
+head_flat_hy = 8.5;      // half-length of the flat side panels at their top
+strip_drop   = 4.4;      // vertical height of the curved strips
 
 /* [Preview] */
 show_colors = true;
@@ -46,55 +47,39 @@ eps = 0.02;
 digit_font = "Arial Black";
 text_font  = "Arial Black";
 
-r_i  = (ring_size_id + fit_clearance) / 2;   // finger hole radius
-r_o  = r_i + shank_thick;                    // band outer radius at the bottom
-top_z = r_i + top_height;                    // flat top plateau height
+r_i   = (ring_size_id + fit_clearance) / 2;
+r_o   = r_i + shank_thick;
+top_z = r_i + top_height;
+chamfer_z = top_z - 0.6;
+base_z = chamfer_z - strip_drop;     // bottom of the strips / top of side panels
 
-plateau_hx = football_b + 0.5;               // flat top half-width (X)
-crown_hx   = 12.8;                           // side panel plane (X)
-crown_hy   = football_a + 0.5;              // half-width of the head along the finger
-bevel_drop = 2.6;                            // drop from top plateau to side panels
-crown_top_z = top_z - bevel_drop;
-crown_bot_z = 1.5;                           // bottom of the flat side panels
-corner_r   = 3;
-
-inset_depth = 0.6;                           // blue inset recess
-floor_z     = top_z - inset_depth;
-
-bevel_run   = crown_hx - plateau_hx;
-bevel_ang   = atan(bevel_drop / bevel_run);
-bevel_len   = sqrt(bevel_run * bevel_run + bevel_drop * bevel_drop);
-
-panel_lo = crown_bot_z + 0.7;
-panel_hi = crown_top_z - 0.65;
-panel_hy = crown_hy - corner_r - 0.7;
-panel_depth = 0.7;
+skin       = 0.6;                    // depth of dark recesses
+ridge_skin = 0.3;                    // depth of the sunburst ridges' tops
+inset_depth = 0.6;
 
 silver = "#C9D0D8";
 gold   = "#E2B140";
 blue   = "#1D3FB8";
-dark   = "#1A2030";
-stone  = "#F4F7FB";
+dark   = "#161B28";
+stone  = "#F5F8FC";
 
 assert(ring_size_id >= 14 && ring_size_id <= 25, "Inside diameter should be 14 to 25 mm");
-assert(crown_hx > r_o, "Side panels must sit outside the band");
-assert(panel_hi - panel_lo > 9, "Side panels are too short for two lines of text");
-assert(floor_z - r_i > 4, "Top is too thin over the finger hole");
+assert(head_hx > r_o, "Side panels must sit outside the band");
+assert(top_z - inset_depth - r_i > 5, "Top is too thin over the finger hole");
 
 // ---------- 2D helpers ----------
 
-// Football (vesica) shape: half-length a along Y, half-width b along X.
 function vesica_R(a, b) = (a * a + b * b) / (2 * b);
-function vesica(a, b, n = 40) =
+function vesica(a, b, n = 48) =
     let(R = vesica_R(a, b), c = R - b, phi = asin(a / R))
     concat(
         [for (i = [0 : n])     let(t = -phi + 2 * phi * i / n) [-c + R * cos(t),  R * sin(t)]],
         [for (i = [1 : n - 1]) let(t = -phi + 2 * phi * i / n) [ c - R * cos(t), -R * sin(t)]]
     );
 
-// Evenly spaced points along a football outline, inset by d.
+// Evenly spaced points along a football outline grown by d (negative = inset).
 function vesica_ring_pts(a, b, d, spacing) =
-    let(R = vesica_R(a, b), c = R - b, Ri = R - d,
+    let(R = vesica_R(a, b), c = R - b, Ri = R + d,
         tmax = acos(c / Ri),
         k = max(2, round(2 * tmax * PI / 180 * Ri / spacing)))
     concat(
@@ -102,174 +87,213 @@ function vesica_ring_pts(a, b, d, spacing) =
         [for (i = [0 : k - 1]) let(t = -tmax + 2 * tmax * i / k) [ c - Ri * cos(t), -Ri * sin(t)]]
     );
 
-module rrect(w, h, r) {
-    offset(r = r) square([w - 2 * r, h - 2 * r], center = true);
+module football2d(grow = 0) {
+    if (grow > 0) offset(r = grow) polygon(vesica(football_a, football_b));
+    else if (grow < 0) offset(delta = grow) polygon(vesica(football_a, football_b));
+    else polygon(vesica(football_a, football_b));
 }
 
-// Text squeezed or stretched to an exact box, centered.
+// Outline of the head where the strips meet the side panels: the football grown
+// outward, squared off into flat side panels.
+module head_base2d() {
+    hull() {
+        football2d(1.6);
+        offset(r = 2.5) square([2 * head_hx - 5, 2 * head_flat_hy - 1], center = true);
+    }
+}
+
 module fit_text(s, w, h, font = text_font) {
     resize([w, h]) text(s, size = 10, font = font, halign = "center", valign = "center");
 }
-
 function text_w(s, per_char, max_w) = min(max_w, len(s) * per_char);
 
-// ---------- 3D pieces ----------
+module rounded(r) { offset(r = r) offset(delta = -r) children(); }
 
-module gem(r = 0.6) {
-    // Small round "stone": a low dome
-    color(stone) translate([0, 0, -0.1]) scale([1, 1, 0.85]) sphere(r = r, $fn = 12);
-}
+// ---------- body ----------
 
-module head_and_band() {
+module slice(z) { translate([0, 0, z - eps]) linear_extrude(eps) children(); }
+
+// shrink > 0 gives the inner copy used to cut recesses into the surface
+module body(shrink = 0) {
     hull() {
-        rotate([90, 0, 0]) cylinder(r = r_o, h = shank_width, center = true);
-        translate([0, 0, crown_bot_z])
-            linear_extrude(crown_top_z - crown_bot_z) rrect(2 * crown_hx, 2 * crown_hy, corner_r);
-        translate([0, 0, top_z - eps])
-            linear_extrude(eps) rrect(2 * plateau_hx, 2 * crown_hy, corner_r);
+        rotate([90, 0, 0]) cylinder(r = r_o - shrink, h = shank_width - 2 * shrink, center = true);
+        slice(top_z)     offset(delta = -shrink) football2d(0.8);
+        slice(chamfer_z) offset(delta = -shrink) football2d(1.15);
+        slice(base_z)    offset(delta = -shrink) head_base2d();
     }
 }
 
-// Places children on the +X bevel: local X runs down the slope (outward),
-// local Y = finger axis, local Z = outward surface normal.
-module on_bevel_a() {
-    translate([(plateau_hx + crown_hx) / 2, 0, (top_z + crown_top_z) / 2])
-        rotate([0, bevel_ang, 0]) children();
+module skin_of(depth) { difference() { body(-0.5); body(depth); } }   // grown outward so the cut never shares a surface with the body
+
+// A 2D shape drawn as seen from +X (right = +Y, up = +Z), pushed through the +X half.
+module prism_x() { rotate([90, 0, 90]) linear_extrude(30) children(); }
+
+// Recess on the +X side: the 2D shape is cut 'depth' deep, following the surface.
+module side_recess(depth) { intersection() { skin_of(depth); prism_x() children(); } }
+
+// ---------- stones ----------
+
+module gem(r = 0.72) {
+    color(stone) translate([0, 0, -0.12]) scale([1, 1, 0.8]) sphere(r = r, $fn = 12);
 }
 
-// Places children on the +X side panel: local X = +Y, local Y = +Z, local Z = +X.
-module on_panel_a() {
-    translate([crown_hx, 0, 0]) rotate([90, 0, 90]) children();
-}
+// ---------- top face ----------
 
-// ----- top face -----
+lip_out = -1.0;     // polished rim inside the stone ring
+lip_in  = -1.45;
+year_center = [0, -0.9];
+year_angle  = -12;
+
+module year2d() { fit_text(year, 18.0, 5.9, digit_font); }
 
 module top_cuts() {
-    // Blue inset inside the stone border
-    color(blue) translate([0, 0, floor_z])
-        linear_extrude(inset_depth + 1) offset(delta = -1.6) polygon(vesica(football_a, football_b));
+    color(blue) translate([0, 0, top_z - inset_depth])
+        linear_extrude(inset_depth + 1) football2d(lip_in);
 }
 
 module top_details() {
-    // Pavé border around the football
-    for (p = vesica_ring_pts(football_a, football_b, 0.85, 1.42))
-        translate([p[0], p[1], top_z]) gem(0.62);
-    // Corner stones between the football and the edge strips
-    for (sx = [-1, 1], sy = [-1, 1], p = [[6.3, 9.9], [7.7, 8.7], [8.0, 7.1]])
-        translate([sx * p[0], sy * p[1], top_z]) gem(0.55);
+    floor_z = top_z - inset_depth;
+    // Big round stones around the football, right at its edge
+    for (p = vesica_ring_pts(football_a, football_b, 0.0, 1.55))
+        translate([p[0], p[1], top_z]) gem(0.72);
+    // Polished inner rim
+    color(silver) translate([0, 0, top_z - eps]) linear_extrude(0.25 + eps)
+        difference() { football2d(lip_out); football2d(lip_in); }
 
-    // Trophy: marquise stone on top, stem, and silver base
-    color(stone) translate([0, 5.7, floor_z - eps])
+    // Marquise stone (the trophy's football)
+    color(stone) translate([0, 4.9, floor_z - eps])
         hull() {
-            linear_extrude(0.35) polygon(vesica(3.7, 2.05, 24));
-            translate([0, 0, 1.35]) linear_extrude(0.05) polygon(vesica(2.4, 0.5, 12));
+            linear_extrude(0.4) polygon(vesica(3.4, 2.0, 24));
+            translate([0, 0, 1.7]) linear_extrude(0.05) polygon(vesica(2.2, 0.45, 12));
         }
-    color(silver) translate([0, 0, floor_z - eps]) {
-        linear_extrude(0.5) translate([-0.45, -4.2]) square([0.9, 6.6]);
-        linear_extrude(inset_depth + 0.3)
-            polygon([[-1.7, -4.2], [1.7, -4.2], [2.3, -7.4], [-2.3, -7.4]]);
-    }
+    // Trophy base below the year
+    color(silver) translate([0, 0, floor_z - eps]) linear_extrude(inset_depth + 0.35)
+        polygon([[-1.6, -4.0], [1.6, -4.0], [2.3, -7.3], [-2.3, -7.3]]);
 
-    // Gold year with pavé stones on the digits
-    year_h = top_z + 0.9;
-    color(gold) translate([0, -0.6, floor_z - eps])
-        linear_extrude(year_h - floor_z + eps) rotate(-8) year_2d();
-    intersection() {
-        translate([0, -0.6, year_h - 0.2])
-            linear_extrude(1.2) rotate(-8) offset(r = -0.4) year_2d();
-        for (x = [-10 : 1.2 : 10], y = [-4 : 1.2 : 4])
-            translate([x + (abs(round(y / 1.2)) % 2) * 0.6, y - 0.6, year_h]) gem(0.5);
-    }
-}
-
-module year_2d() { fit_text(year, 19.5, 6.8, digit_font); }
-
-// ----- edge strips (FANTASY / CHAMPION) -----
-
-strip_w = 3.2;
-strip_len = 2 * (crown_hy - corner_r) - 1.8;
-strip_depth = 0.55;
-
-module strip_cut() {
-    color(dark) on_bevel_a() translate([0, 0, -strip_depth])
-        linear_extrude(1) rrect(strip_w, strip_len, 0.8);
-}
-
-module strip_text(s) {
-    // Letter tops face outward, reading along the strip like the reference
-    color(silver) on_bevel_a() translate([0, 0, -strip_depth - eps])
-        linear_extrude(strip_depth + eps) rotate(-90)
-            fit_text(s, text_w(s, 1.9, strip_len - 1.6), 2.3);
-}
-
-// ----- side panels (names) -----
-
-module panel_cut() {
-    color(dark) on_panel_a() translate([0, (panel_lo + panel_hi) / 2, -panel_depth])
-        linear_extrude(1) rrect(2 * panel_hy, panel_hi - panel_lo, 2);
-}
-
-module names_2d(line1, line2) {
-    translate([0, panel_hi - 2.0]) fit_text(line1, text_w(line1, 2.3, 2 * panel_hy - 1), 3.0);
-    translate([0, panel_hi - 6.0]) fit_text(line2, text_w(line2, 2.3, 2 * panel_hy - 1), 3.0);
-}
-
-module emblem_2d() { rotate(90) polygon(vesica(3.0, 1.35, 20)); }
-
-module panel_details(line1, line2) {
-    ph = panel_hi - panel_lo;
-    on_panel_a() {
-        // Sunburst ridges behind the names
-        // (kept clear of the letters and emblem so the names read cleanly)
-        color(silver) translate([0, 0, -panel_depth - eps]) linear_extrude(0.35 + eps)
-            difference() {
-                intersection() {
-                    translate([0, (panel_lo + panel_hi) / 2]) offset(delta = -0.4) rrect(2 * panel_hy, ph, 2);
-                    for (a = [12 : 8 : 168])
-                        translate([0, panel_lo + 1.6]) rotate(a) translate([0, -0.22]) square([20, 0.44]);
-                }
-                offset(r = 0.6) names_2d(line1, line2);
-                translate([0, panel_lo + 1.6]) offset(r = 0.6) emblem_2d();
-            }
-        // Names, raised to just proud of the panel
-        color(silver) translate([0, 0, -panel_depth - eps]) linear_extrude(panel_depth + 0.05 + eps)
-            names_2d(line1, line2);
-        // Small football emblem at the bottom of the panel
-        color(silver) translate([0, panel_lo + 1.6, -panel_depth - eps]) difference() {
-            linear_extrude(panel_depth + 0.1) emblem_2d();
-            translate([0, 0, panel_depth - 0.2]) linear_extrude(1) {
-                square([3.0, 0.3], center = true);
-                for (x = [-1, -0.33, 0.33, 1]) translate([x, 0]) square([0.25, 1.1], center = true);
-            }
+    // Gold year: solid digits, tops dished and filled with stones
+    year_top = top_z + 0.7;
+    translate([year_center[0], year_center[1], 0]) rotate(year_angle) {
+        color(gold) difference() {
+            translate([0, 0, floor_z - eps]) linear_extrude(year_top - floor_z + eps) year2d();
+            translate([0, 0, year_top - 0.3]) linear_extrude(1) offset(delta = -0.35) year2d();
         }
+        intersection() {
+            translate([0, 0, year_top - 0.35]) linear_extrude(1) offset(delta = -0.42) year2d();
+            for (x = [-9.5 : 1.15 : 9.5], j = [-3 : 3])
+                translate([x + (abs(j) % 2) * 0.575, j * 1.0, year_top - 0.25]) gem(0.6);
+        }
+    }
+}
+
+// ---------- curved strips (FANTASY / CHAMPION) ----------
+
+strip_lo = base_z + 0.45;
+strip_hi = chamfer_z - 0.4;
+strip_hy = 9.6;
+
+module strip_letters(s) {
+    // Upside down from the side, so the letters read from above with their tops
+    // toward the outside edge, like the reference ring.
+    translate([0, (strip_lo + strip_hi) / 2]) rotate(180)
+        fit_text(s, text_w(s, 2.1, 2 * strip_hy - 2.4), strip_hi - strip_lo - 0.9);
+}
+
+module strip_cut(s) {
+    color(dark) side_recess(skin)
+        difference() {
+            translate([0, (strip_lo + strip_hi) / 2]) rounded(1.0)
+                square([2 * strip_hy, strip_hi - strip_lo], center = true);
+            strip_letters(s);
+        }
+}
+
+// ---------- side panels ----------
+
+panel_top = base_z - 0.6;
+panel_bot = 0.6;
+// Half-width of the flat side face at height z (it tapers from the head down to the band)
+function face_hw(z) = shank_width / 2 + (head_flat_hy - shank_width / 2) * (z + 0.55) / (base_z + 0.55);
+
+module panel2d() {
+    rounded(1.2) polygon([
+        [-(face_hw(panel_bot) - 1.0), panel_bot], [face_hw(panel_bot) - 1.0, panel_bot],
+        [face_hw(panel_top) - 1.0, panel_top], [-(face_hw(panel_top) - 1.0), panel_top]]);
+}
+
+line1_z = panel_top - 2.0;
+line2_z = panel_top - 5.4;
+emblem_z = panel_bot + 2.0;
+
+module names2d(l1, l2) {
+    translate([0, line1_z]) fit_text(l1, text_w(l1, 2.0, 2 * face_hw(line1_z) - 2.6), 2.8);
+    translate([0, line2_z]) fit_text(l2, text_w(l2, 2.0, 2 * face_hw(line2_z) - 2.6), 2.8);
+}
+
+// Small football helmet, facing right
+module helmet2d() {
+    translate([-0.5, 0]) {
+        difference() {
+            union() {
+                circle(r = 1.7, $fn = 40);
+                translate([0.3, -1.6]) square([1.5, 1.2]);
+            }
+            translate([1.0, -0.9]) square([2, 0.55]);   // face opening
+            translate([-0.2, -0.25]) circle(r = 0.4, $fn = 20);  // ear hole
+        }
+        translate([2.0, -1.6]) square([0.35, 1.6]);    // face mask
+        translate([1.1, -1.25]) square([1.25, 0.3]);
+    }
+}
+
+module ridges2d() {
+    for (a = [12 : 12 : 168])
+        translate([0, emblem_z]) rotate(a) translate([0, -0.22]) square([20, 0.44]);
+}
+
+// Sunburst ridges, kept clear of the names and the helmet
+module ridges_clear2d(l1, l2) {
+    offset(r = 0.12) offset(delta = -0.12) difference() {   // drops slivers too thin to print
+        ridges2d();
+        offset(r = 0.7) names2d(l1, l2);
+        translate([0, emblem_z]) offset(r = 0.6) helmet2d();
+    }
+}
+
+module panel_cuts(l1, l2) {
+    // Background down to full depth, leaving names, helmet and ridges standing
+    color(dark) side_recess(skin) difference() {
+        panel2d();
+        names2d(l1, l2);
+        translate([0, emblem_z]) helmet2d();
+        intersection() { offset(delta = -0.3) panel2d(); ridges_clear2d(l1, l2); }
+    }
+    // Ridges sit lower than the names
+    // (grown slightly into the background cut so the two cuts never share a wall)
+    color("#7E8796") side_recess(ridge_skin) intersection() {
+        offset(delta = -0.25) panel2d();
+        offset(delta = 0.05) ridges_clear2d(l1, l2);
     }
 }
 
 // ---------- assembly ----------
 
-module side_a_features() { strip_text(strip_a); panel_details(side_a_1, side_a_2); }
-module side_b_features() { rotate([0, 0, 180]) { strip_text(strip_b); panel_details(side_b_1, side_b_2); } }
+module side_cuts_a() { strip_cut(strip_a); panel_cuts(side_a_1, side_a_2); }
+module side_cuts_b() { rotate([0, 0, 180]) { strip_cut(strip_b); panel_cuts(side_b_1, side_b_2); } }
 
 module ring() {
     difference() {
-        color(silver) head_and_band();
+        color(silver) body();
         rotate([90, 0, 0]) cylinder(r = r_i, h = 60, center = true);
         top_cuts();
-        strip_cut();
-        rotate([0, 0, 180]) strip_cut();
-        panel_cut();
-        rotate([0, 0, 180]) panel_cut();
+        side_cuts_a();
+        side_cuts_b();
     }
-    // Keep everything added on top of the head out of the finger hole
-    difference() {
-        union() {
-            top_details();
-            side_a_features();
-            side_b_features();
-        }
-        rotate([90, 0, 0]) cylinder(r = r_i, h = 60, center = true);
-    }
+    top_details();
 }
 
-if (show_colors) ring();
-else union() ring();
+// Preview-only turn of the whole ring, for matching photo angles
+preview_rotate = [0, 0, 0];
+
+rotate(preview_rotate)
+    if (show_colors) ring();
+    else union() ring();
